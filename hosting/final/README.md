@@ -35,11 +35,18 @@ Cần môi trường WordPress có PHP, MariaDB/MySQL, HTTPS và WP-CLI. Dùng d
    wp option update woocommerce_stock_email_recipient quantri@example.net
    ```
 
+6. Cấu hình địa chỉ nhận thông báo Liên hệ trong `wp-config.php` nếu địa chỉ đó khác email quản trị WordPress. Khi chưa cấu hình email hợp lệ, biểu mẫu vẫn lưu yêu cầu trong **WooCommerce → Liên hệ RIFT**. Chỉ thêm địa chỉ công khai đã được nhóm xác nhận.
+
+   ```php
+   define('RIFT_CONTACT_EMAIL', 'hotro@example.net');
+   define('RIFT_PUBLIC_CONTACT_EMAIL', 'hotro@example.net');
+   ```
+
 ## Kiểm tra bàn giao
 
 - Mở trang chủ, Cửa hàng, các bài Tạp chí, chính sách, ảnh sản phẩm và chọn biến thể.
 - Thử bộ lọc phụ kiện, mã RIFT10 và một đơn COD mô phỏng trên URL thật. Đối chiếu mã đơn, phí giao và giá trong WooCommerce.
-- Kiểm tra các trang Tài khoản, Đặt lịch, Liên hệ và Đổi trả. Sau khi tạo đơn thử hoàn tất, có thể kiểm tra điểm thành viên và báo cáo.
+- Kiểm tra các trang Tài khoản, Đặt lịch, Liên hệ và Đổi trả. Gửi một yêu cầu Liên hệ và đối chiếu bản ghi trong WooCommerce với hộp thư đã cấu hình. Sau khi tạo đơn thử hoàn tất, có thể kiểm tra điểm thành viên và báo cáo.
 - Trên hosting, cấu hình email gửi đi rồi đối chiếu tại hộp thư thử. Giữ `WP_ENVIRONMENT_TYPE` của site đích ở `production` hoặc `staging`. SMTP Local chỉ chạy với môi trường `local`.
 - COD và chuyển khoản đang dùng nội dung mô phỏng. Plugin RIFT VNPAY Sandbox có trong gói; chỉ kích hoạt khi có cấu hình merchant thử hợp lệ.
 - Ghi URL và ảnh HTTPS, WP Admin và đơn thử vào Phụ lục E của báo cáo sau khi kiểm tra.

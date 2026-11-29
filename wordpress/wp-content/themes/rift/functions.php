@@ -10,6 +10,66 @@ add_action( 'wp_enqueue_scripts', function () {
 
 add_filter( 'astra_page_layout', function () { return 'no-sidebar'; } );
 add_filter( 'loop_shop_per_page', function () { return 12; } );
+
+function rift_brand_catalog_url( $slug ) {
+    return add_query_arg( 'filter_thuong-hieu', $slug, wc_get_page_permalink( 'shop' ) );
+}
+
+add_filter( 'woocommerce_display_product_attributes', function ( $attributes, $product ) {
+    $key = 'attribute_pa_thuong-hieu';
+    if ( ! isset( $attributes[$key] ) ) {
+        return $attributes;
+    }
+    $terms = wc_get_product_terms( $product->get_id(), 'pa_thuong-hieu', array( 'fields' => 'all' ) );
+    if ( $terms && ! is_wp_error( $terms ) ) {
+        $links = array_map( static function ( $term ) {
+            return '<a href="' . esc_url( rift_brand_catalog_url( $term->slug ) ) . '">' . esc_html( $term->name ) . '</a>';
+        }, $terms );
+        $attributes[$key]['value'] = wpautop( implode( ', ', $links ) );
+    }
+    return $attributes;
+}, 10, 2 );
+
+add_action( 'template_redirect', function () {
+    global $wp;
+    if ( ! function_exists( 'WC' ) || ! preg_match( '~^thuong-hieu/([^/]+)$~', trim( $wp->request, '/' ), $matches ) ) {
+        return;
+    }
+    $term = get_term_by( 'slug', sanitize_title( $matches[1] ), 'pa_thuong-hieu' );
+    if ( $term ) {
+        wp_safe_redirect( rift_brand_catalog_url( $term->slug ), 301 );
+        exit;
+    }
+}, 2 );
+
+add_filter( 'woocommerce_related_products', function ( $ids, $product_id, $args ) {
+    $product = wc_get_product( $product_id );
+    $group = $product ? rift_mint_group( $product ) : false;
+    if ( ! $group ) {
+        return $ids;
+    }
+    $limit = $args['limit'];
+    return array_values( array_filter( array_map( static function ( $candidate ) {
+        return $candidate->is_visible() ? $candidate->get_id() : null;
+    }, wc_get_products( array(
+        'status' => 'publish',
+        'category' => array( $group->slug ),
+        'exclude' => $args['excluded_ids'],
+        'limit' => $limit === -1 ? -1 : $limit + 10,
+        'orderby' => 'menu_order',
+    ) ) ) ) );
+}, 10, 3 );
+
+add_action( 'wp_print_footer_scripts', function () {
+    // The RIFT About template has no Elementor markup and does not print its runtime config.
+    if ( is_page( 'gioi-thieu' ) && ! is_preview() &&
+        locate_template( 'page-gioi-thieu.php' ) === get_stylesheet_directory() . '/page-gioi-thieu.php' &&
+        ! wp_scripts()->get_data( 'elementor-frontend', 'before' ) &&
+        ! wp_scripts()->get_data( 'elementor-frontend', 'data' ) ) {
+        wp_dequeue_script( 'elementor-frontend' );
+        wp_dequeue_script( 'elementor-frontend-modules' );
+    }
+}, 1 );
 function rift_catalog_tools() {
     $shop = wc_get_page_permalink( 'shop' );
     $terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => 0 ) );

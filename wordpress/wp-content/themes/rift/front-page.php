@@ -7,6 +7,7 @@ $hero = wc_get_product(wc_get_product_id_by_sku('DS-DUALSENSE'));
 $hero_variant = wc_get_product(wc_get_product_id_by_sku('DS-DUALSENSE-2'));
 $hero_image = $hero_variant ? $hero_variant->get_image_id() : ($hero ? $hero->get_image_id() : 0);
 $hero_link = $hero ? $hero->get_permalink() : $shop;
+$best_sellers = array_slice(rift_mint_sales(), 0, 4, true);
 ?>
 <main class="rift-home">
 <section class="rift-shell campaign">
@@ -37,16 +38,24 @@ $hero_link = $hero ? $hero->get_permalink() : $shop;
 </section>
 <section class="rift-featured">
     <div class="rift-shell rift-section">
-        <div class="section-heading"><h2>Thiết bị đáng để bắt đầu</h2><a class="text-link" href="<?php echo esc_url($shop); ?>">Xem cửa hàng <span aria-hidden="true">↗</span></a></div>
+        <div class="section-heading"><h2>Gợi ý theo nhóm thiết bị</h2><a class="text-link" href="<?php echo esc_url($shop); ?>">Xem cửa hàng <span aria-hidden="true">↗</span></a></div>
         <div class="rift-product-grid">
-        <?php foreach(array('KB-GPRO-TKL','MS-MX3S','AU-G35','DS-EDGE') as $sku):
-            $item=wc_get_product(wc_get_product_id_by_sku($sku)); if(!$item)continue; ?>
-            <?php rift_mint_card($item); ?>
-        <?php endforeach; ?>
+        <?php foreach ($terms as $term):
+            $items = wc_get_products(array(
+                'category' => array($term->slug), 'status' => 'publish', 'limit' => 12,
+                'exclude' => array_keys($best_sellers), 'orderby' => 'menu_order', 'order' => 'ASC',
+            ));
+            foreach ($items as $item) {
+                if ($item->is_visible() && $item->get_image_id()) {
+                    rift_mint_card($item);
+                    break;
+                }
+            }
+        endforeach; ?>
         </div>
     </div>
 </section>
-<?php rift_mint_best_section(); ?>
+<?php rift_mint_best_section($best_sellers); ?>
 <section class="rift-shell rift-story">
     <?php rift_mint_story_art(); ?>
     <div class="story-copy"><h2>Thiết bị hợp tay.<br>Góc chơi hợp chất.</h2><p>Một góc bàn bắt đầu từ những lựa chọn vừa với bạn. RIFT tập hợp thiết bị và hướng dẫn để bạn chọn rõ, dùng lâu.</p><a class="text-link" href="<?php echo esc_url(home_url('/gioi-thieu/')); ?>">Câu chuyện RIFT <span aria-hidden="true">↗</span></a></div>

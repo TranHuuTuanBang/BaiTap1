@@ -10,7 +10,7 @@ add_action('init',function(){
  foreach(['rift_contact'=>'Liên hệ RIFT','rift_return'=>'Đổi trả RIFT'] as $type=>$label)register_post_type($type,['label'=>$label,'public'=>false,'show_ui'=>true,'show_in_menu'=>'woocommerce','supports'=>['title','editor','custom-fields'],'capability_type'=>'post','map_meta_cap'=>true]);
 });
 add_action('phpmailer_init',function($mail){
- if ( 'local' !== wp_get_environment_type() ) return;
+ if ('local' !== wp_get_environment_type()) return;
  $mail->isSMTP();$mail->Host='127.0.0.1';$mail->Port=10017;$mail->SMTPAuth=false;$mail->SMTPSecure='';$mail->SMTPAutoTLS=false;$mail->From='support@rift.local';$mail->FromName='RIFT';$mail->Timeout=5;
 },99);
 add_filter('woocommerce_email_from_name',fn()=> 'RIFT');
@@ -33,12 +33,43 @@ function rift_ops_notice(){if(isset($_GET['rift_sent'])){$kind=sanitize_text_fie
 function rift_ops_redeem_points($user_id,$points){if(!$user_id)throw new RuntimeException('Vui lòng đăng nhập.');if(!is_int($points)||$points<100)throw new RuntimeException('Cần đổi ít nhất 100 điểm.');$lock='rift_points_lock_'.$user_id;if(!add_option($lock,time(),'','no'))throw new RuntimeException('Yêu cầu đổi điểm đang được xử lý.');try{$wallet=rift_ops_point_wallet($user_id);if($points>$wallet['available'])throw new RuntimeException('Số điểm khả dụng không đủ.');$user=get_userdata($user_id);$coupon=new WC_Coupon();$coupon->set_code('rp-'.$user_id.'-'.strtolower(wp_generate_password(8,false,false)));$coupon->set_discount_type('fixed_cart');$coupon->set_amount($points*100);$coupon->set_individual_use(true);$coupon->set_usage_limit(1);$coupon->set_usage_limit_per_user(1);$coupon->set_email_restrictions([$user->user_email]);$coupon->set_date_expires(time()+30*DAY_IN_SECONDS);$coupon->set_description('RIFT: mã đổi '.$points.' điểm của tài khoản #'.$user_id);$coupon->update_meta_data('_rift_points_user',$user_id);$coupon->update_meta_data('_rift_points_cost',$points);$coupon->save();$ledger=get_user_meta($user_id,'_rift_point_coupons',true);$ledger=is_array($ledger)?$ledger:[];$ledger[$coupon->get_code()]=$points;update_user_meta($user_id,'_rift_point_coupons',$ledger);return $coupon->get_code();}finally{delete_option($lock);}}
 add_filter('woocommerce_coupon_is_valid',function($valid,$coupon){$owner=(int)$coupon->get_meta('_rift_points_user');if(!$owner)return $valid;if(get_current_user_id()!==$owner)throw new Exception('Mã đổi điểm chỉ dành cho tài khoản đã tạo mã.');$wallet=rift_ops_point_wallet($owner);if($wallet['earned']<$wallet['reserved_or_used'])throw new Exception('Điểm bảo đảm cho mã không còn đủ sau khi hủy hoặc hoàn tiền.');return $valid;},11,2);
 add_action('admin_post_rift_redeem',function(){rift_ops_guard('rift_redeem','thanh-vien');try{rift_ops_redeem_points(get_current_user_id(),absint($_POST['points']??0));rift_ops_redirect('thanh-vien','rift_sent','points');}catch(Throwable$e){rift_ops_redirect('thanh-vien','rift_error',$e->getMessage());}});
-add_shortcode('rift_contact',function(){return rift_ops_notice().'<div class="rift-form-intro"><p>Bạn cần chọn thiết bị hoặc hỗ trợ một đơn hàng? Gửi nội dung bên dưới để RIFT ghi nhận.</p><p>Email mô hình: support@rift.local. Đây là cửa hàng đồ án chạy cục bộ.</p></div><form class="rift-service-form" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="rift_contact">'.wp_nonce_field('rift_contact','rift_nonce',true,false).'<p><label>Họ và tên<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label></p><p><label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label></p><p><label>Nội dung<textarea name="message" required minlength="10" maxlength="3000" rows="6"></textarea></label></p><p class="rift-honeypot" aria-hidden="true" style="display:none"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></p><button type="submit">Gửi liên hệ</button></form>';});
+function rift_ops_contact_address($public = false) {
+    $address = defined('RIFT_CONTACT_EMAIL') ? RIFT_CONTACT_EMAIL : '';
+    if ($public) {
+        $address = defined('RIFT_PUBLIC_CONTACT_EMAIL') ? RIFT_PUBLIC_CONTACT_EMAIL : '';
+    } elseif (!$address) {
+        $address = wp_get_environment_type() === 'local' ? 'support@rift.local' : get_option('admin_email');
+    }
+    $address = is_string($address) ? sanitize_email($address) : '';
+    if (!$address || !is_email($address) || str_ends_with(strtolower($address), '.invalid')) {
+        return '';
+    }
+    if (($public || wp_get_environment_type() !== 'local') && str_ends_with(strtolower($address), '.local')) {
+        return '';
+    }
+    return $address;
+}
+add_shortcode('rift_contact',function(){
+ $email = rift_ops_contact_address(true);
+ $contact_link = $email ? '<p>Email: <a href="mailto:'.esc_attr($email).'">'.esc_html($email).'</a></p>' : '';
+ return rift_ops_notice().'<div class="rift-form-intro"><p>Bạn cần chọn thiết bị hoặc hỗ trợ một đơn hàng? Gửi nội dung bên dưới để RIFT ghi nhận.</p>'.$contact_link.'</div><form class="rift-service-form" method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="rift_contact">'.wp_nonce_field('rift_contact','rift_nonce',true,false).'<p><label>Họ và tên<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label></p><p><label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label></p><p><label>Nội dung<textarea name="message" required minlength="10" maxlength="3000" rows="6"></textarea></label></p><p class="rift-honeypot" aria-hidden="true" style="display:none"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></p><button type="submit">Gửi liên hệ</button></form>';});
 add_shortcode('rift_returns',function(){return rift_ops_notice().'<p>Gửi yêu cầu trong 7 ngày kể từ khi đơn được hoàn tất nếu sản phẩm có lỗi hoặc không đúng mô tả. Hệ thống ghi nhận yêu cầu để quản trị viên kiểm tra; chưa thực hiện hoàn tiền tự động.</p><p>Vui lòng dùng mã đơn và email đã nhập khi đặt hàng. Yêu cầu ngoài thời hạn cần được tư vấn qua trang Liên hệ.</p><form class="rift-service-form" method="post" enctype="multipart/form-data" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="rift_return">'.wp_nonce_field('rift_return','rift_nonce',true,false).'<p><label>Mã đơn hàng<input name="order_id" inputmode="numeric" pattern="[0-9]+" required></label></p><p><label>Email đặt hàng<input name="email" type="email" autocomplete="email" required maxlength="254"></label></p><p><label>Lý do đổi trả<textarea name="reason" rows="6" required minlength="10" maxlength="2000"></textarea></label></p><p><label>Ảnh minh chứng (không bắt buộc)<input type="file" name="evidence" accept="image/jpeg,image/png,image/webp"></label><small>JPEG, PNG hoặc WebP, tối đa 3 MB. Ảnh chỉ được lưu riêng tư để quản trị viên xem xét.</small></p><button type="submit">Gửi yêu cầu đổi trả</button></form>';});
 function rift_ops_redirect($slug,$key,$value){wp_safe_redirect(add_query_arg($key,$value,home_url('/'.$slug.'/')));exit;}
 function rift_ops_guard($action,$slug){if(!isset($_POST['rift_nonce'])||!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['rift_nonce'])),$action))rift_ops_redirect($slug,'rift_error','Phiên biểu mẫu đã hết hạn, vui lòng thử lại.');$key='rift_form_'.hash('sha256',($_SERVER['REMOTE_ADDR']??'local').$action);$count=(int)get_transient($key);if($count>20)rift_ops_redirect($slug,'rift_error','Vui lòng thử lại sau một phút.');set_transient($key,$count+1,60);}
 function rift_ops_contact_submit(){
- rift_ops_guard('rift_contact','lien-he');if(!empty($_POST['website']))rift_ops_redirect('lien-he','rift_sent','contact');$name=sanitize_text_field(wp_unslash($_POST['name']??''));$email=sanitize_email(wp_unslash($_POST['email']??''));$message=sanitize_textarea_field(wp_unslash($_POST['message']??''));if(mb_strlen($name)<2||mb_strlen($name)>100||!is_email($email)||mb_strlen($message)<10||mb_strlen($message)>3000)rift_ops_redirect('lien-he','rift_error','Vui lòng kiểm tra họ tên, email và nội dung tối thiểu 10 ký tự.');$pid=wp_insert_post(['post_type'=>'rift_contact','post_status'=>'private','post_title'=>$name.' — '.$email,'post_content'=>$message]);update_post_meta($pid,'_rift_email',$email);wp_mail('support@rift.local','Liên hệ RIFT #'.$pid,$name."\n".$email."\n\n".$message);rift_ops_redirect('lien-he','rift_sent','contact');
+ rift_ops_guard('rift_contact','lien-he');if(!empty($_POST['website']))rift_ops_redirect('lien-he','rift_sent','contact');$name=sanitize_text_field(wp_unslash($_POST['name']??''));$email=sanitize_email(wp_unslash($_POST['email']??''));$message=sanitize_textarea_field(wp_unslash($_POST['message']??''));if(mb_strlen($name)<2||mb_strlen($name)>100||!is_email($email)||mb_strlen($message)<10||mb_strlen($message)>3000)rift_ops_redirect('lien-he','rift_error','Vui lòng kiểm tra họ tên, email và nội dung tối thiểu 10 ký tự.');$pid = wp_insert_post([
+    'post_type' => 'rift_contact', 'post_status' => 'private',
+    'post_title' => $name.' — '.$email, 'post_content' => $message,
+], true);
+if (!$pid || is_wp_error($pid)) {
+    rift_ops_redirect('lien-he', 'rift_error', 'Chưa lưu được yêu cầu. Vui lòng thử lại.');
+}
+update_post_meta($pid, '_rift_email', $email);
+$recipient = rift_ops_contact_address();
+if ($recipient) {
+    wp_mail($recipient, 'Liên hệ RIFT #'.$pid, $name."\n".$email."\n\n".$message);
+}
+rift_ops_redirect('lien-he','rift_sent','contact');
 }
 function rift_ops_return_submit(){
  rift_ops_guard('rift_return','doi-tra');$id=absint($_POST['order_id']??0);$email=sanitize_email(wp_unslash($_POST['email']??''));$reason=sanitize_textarea_field(wp_unslash($_POST['reason']??''));$order=wc_get_order($id);

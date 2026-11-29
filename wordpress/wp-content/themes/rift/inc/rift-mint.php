@@ -101,12 +101,11 @@ add_action('woocommerce_order_status_changed', 'rift_mint_flush_sales');
 add_action('woocommerce_order_refunded', 'rift_mint_flush_sales');
 add_action('woocommerce_refund_deleted', 'rift_mint_flush_sales');
 
-function rift_mint_best_section() {
-    $top = array_slice(rift_mint_sales(), 0, 4, true);
+function rift_mint_best_section($top) {
     if (!$top) {
         return;
     }
-    echo '<section class="rift-featured best-sellers"><div class="rift-shell rift-section"><div class="section-heading"><div><h2>Sản phẩm bán chạy</h2><p class="sample-caption">Số lượng bán ròng trong 30 ngày</p></div><a class="text-link" href="' . esc_url(add_query_arg('orderby', 'rift-best', wc_get_page_permalink('shop'))) . '">Xem tất cả</a></div><div class="rift-product-grid">';
+    echo '<section class="rift-featured best-sellers"><div class="rift-shell rift-section"><div class="section-heading"><div><h2>Sản phẩm bán chạy</h2><p class="sample-caption">Số lượng bán ròng trong 30 ngày' . (wp_get_environment_type() === 'local' ? ' · dữ liệu kiểm thử' : '') . '</p></div><a class="text-link" href="' . esc_url(add_query_arg('orderby', 'rift-best', wc_get_page_permalink('shop'))) . '">Xem tất cả</a></div><div class="rift-product-grid">';
     foreach ($top as $id => $qty) {
         if ($product = wc_get_product($id)) {
             rift_mint_card($product, $qty);

@@ -837,3 +837,23 @@ body.single-product #content .woocommerce-tabs .panel :is(.rift-specs, .rift-ver
 body.single-product #content .woocommerce-tabs .panel .rift-demo-data {
   color: var(--muted);
 }
+
+
+body.single-product #content .woocommerce-product-details__short-description,
+body.single-product #content .woocommerce-product-details__short-description p,
+body #content .woocommerce-breadcrumb,
+body #content .woocommerce-breadcrumb a {
+  color: #b9c6be;
+}
+
+body #content .rift-sidebar-categories .current-cat > a {
+  color: var(--mint);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+body #content .category-tabs a[aria-current="page"] {
+  color: #112018;
+  background: var(--mint);
+}
