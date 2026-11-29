@@ -670,7 +670,7 @@ body #content form.shop-filter,
 body #content .shipping-progress {
   background: #202822; color: var(--ink); border-color: var(--line);
 }
-body #content .woocommerce :is(.woocommerce-info,.woocommerce-message,.woocommerce-error) {
+body #content :is(.woocommerce-info,.woocommerce-message,.woocommerce-error) {
   background: #233229!important; color: var(--ink)!important; border-color: var(--line)!important;
 }
 body #content .woocommerce :is(.shop_table,.shop_table th,.shop_table td,.cart_totals h2,#payment div.payment_box) {
@@ -740,4 +740,10 @@ body #content .woocommerce :is(.woocommerce-order-details, .woocommerce-customer
 body #content .woocommerce div.product .summary :is(.ast-stock-detail, .ast-woo-product-category) {
   background: var(--panel);
   color: var(--ink);
+}
+
+body.woocommerce-account #content .woocommerce-MyAccount-navigation .is-active > a {
+  background: #233229;
+  color: var(--ink);
+  border-left-color: var(--mint);
 }
