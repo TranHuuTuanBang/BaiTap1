@@ -10,10 +10,11 @@ add_action('init',function(){
  foreach(['rift_contact'=>'Liên hệ RIFT','rift_return'=>'Đổi trả RIFT'] as $type=>$label)register_post_type($type,['label'=>$label,'public'=>false,'show_ui'=>true,'show_in_menu'=>'woocommerce','supports'=>['title','editor','custom-fields'],'capability_type'=>'post','map_meta_cap'=>true]);
 });
 add_action('phpmailer_init',function($mail){
+ if ( 'local' !== wp_get_environment_type() ) return;
  $mail->isSMTP();$mail->Host='127.0.0.1';$mail->Port=10017;$mail->SMTPAuth=false;$mail->SMTPSecure='';$mail->SMTPAutoTLS=false;$mail->From='support@rift.local';$mail->FromName='RIFT';$mail->Timeout=5;
 },99);
 add_filter('woocommerce_email_from_name',fn()=> 'RIFT');
-add_filter('woocommerce_email_from_address',fn()=> 'support@rift.local');
+add_filter('woocommerce_email_from_address',fn($address)=> 'local' === wp_get_environment_type() ? 'support@rift.local' : $address);
 add_filter('woocommerce_package_rates',function($rates){$free=[];foreach($rates as$id=>$rate)if('free_shipping'===$rate->method_id)$free[$id]=$rate;return $free?:$rates;},100);
 
 function rift_ops_spend($user_id){

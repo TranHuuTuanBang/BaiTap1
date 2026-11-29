@@ -10,7 +10,7 @@
         $groups=array(
             'Khám phá'=>array('cua-hang'=>'Tất cả thiết bị','dich-vu'=>'Dịch vụ thiết bị','gioi-thieu'=>'Về RIFT','tap-chi'=>'Tạp chí góc bàn'),
             'Mua hàng'=>array('huong-dan-mua-hang'=>'Hướng dẫn mua hàng','phuong-thuc-thanh-toan'=>'Thanh toán','giao-hang'=>'Giao hàng','theo-doi-don-hang'=>'Theo dõi đơn'),
-            'Hỗ trợ'=>array('lien-he'=>'Liên hệ','bao-hanh'=>'Bảo hành','chinh-sach-doi-tra'=>'Chính sách đổi trả','doi-tra'=>'Gửi yêu cầu đổi trả','cau-hoi-thuong-gap'=>'Câu hỏi thường gặp'),
+            'Hỗ trợ'=>array('chinh-sach'=>'Trung tâm chính sách','lien-he'=>'Liên hệ','bao-hanh'=>'Bảo hành','chinh-sach-doi-tra'=>'Chính sách đổi trả','doi-tra'=>'Gửi yêu cầu đổi trả','cau-hoi-thuong-gap'=>'Câu hỏi thường gặp'),
             'Cùng RIFT'=>array('thanh-vien'=>'Hạng & điểm thành viên','chinh-sach-thanh-vien'=>'Chính sách thành viên','bao-mat-thong-tin'=>'Bảo mật thông tin','dieu-kien-giao-dich'=>'Điều kiện giao dịch','nguon-hinh-anh'=>'Nguồn hình ảnh')
         );
         foreach($groups as $title=>$links): ?>

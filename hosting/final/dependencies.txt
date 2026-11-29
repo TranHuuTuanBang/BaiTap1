@@ -1,0 +1,12 @@
+# Loại | slug | phiên bản kiểm thử
+core | wordpress | 7.1.2
+theme | astra | 4.14.3
+plugin | woocommerce | 11.1.0
+plugin | popup-maker | 1.25.0
+plugin | atum-stock-manager-for-woocommerce | 2.0.7
+plugin | woocommerce-pdf-invoices-packing-slips | 6.0.1
+plugin | seo-by-rank-math | 1.0.283
+plugin | all-in-one-wp-security-and-firewall | 5.5.1
+plugin | wp-mail-smtp | 4.10.5
+# Có sẵn trong gói: theme rift, plugin rift-ops và rift-vnpay.
+# Kích hoạt WooCommerce, Popup Maker, ATUM, Rank Math, plugin PDF và rift-ops.

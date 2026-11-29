@@ -747,3 +747,57 @@ body.woocommerce-account #content .woocommerce-MyAccount-navigation .is-active >
   color: var(--ink);
   border-left-color: var(--mint);
 }
+
+/* Policy pages published from WordPress. */
+.rift-policy { max-width: 68rem; }
+.rift-policy-intro,
+.rift-policy section {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: var(--panel);
+}
+.rift-policy-intro > p { color: var(--ink); margin-top: 0; }
+.rift-policy-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: .6rem;
+  margin-bottom: 0;
+}
+.rift-policy-facts div {
+  background: var(--paper);
+  border-left: 3px solid var(--mint);
+  padding: .7rem .9rem;
+}
+.rift-policy-facts dt { color: var(--muted); font-size: .85rem; }
+.rift-policy-facts dd { color: var(--ink); margin: .25rem 0 0; font-weight: 650; }
+.rift-policy-nav, .rift-policy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .8rem 0;
+}
+.rift-policy-nav a, .rift-policy-actions a {
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  padding: .5rem .85rem;
+}
+.rift-policy-actions a:first-child {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #112018;
+}
+.rift-policy section { margin: .75rem 0; }
+.rift-policy section h2 { margin-top: 0; scroll-margin-top: 6rem; }
+.rift-policy section > :last-child { margin-bottom: 0; }
+.rift-policy section li + li { margin-top: .45rem; }
+.rift-policy-table { overflow-x: auto; }
+.rift-policy table { width: 100%; margin: 0; }
+.rift-policy th, .rift-policy td { border-color: var(--line); overflow-wrap: anywhere; vertical-align: top; }
+.rift-policy th { background: var(--paper); color: var(--mint); }
+.rift-policy-table + p { margin-top: 1rem; }
+@media (max-width: 560px) {
+  .rift-policy-facts { grid-template-columns: 1fr; }
+  .rift-policy table { font-size: .83rem; }
+  .rift-policy th, .rift-policy td { padding: .55rem .4rem; }
+}

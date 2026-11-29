@@ -1,3 +1,9 @@
+# Bàn giao hosting RIFT Mint — bản kiểm thử cuối
+
+**Dựng website mới:** [Hướng dẫn triển khai](hosting/final/README.md). Mã tùy chỉnh được cập nhật trong `wordpress/wp-content/`. Nhận tệp `RIFT-Mint-Hosting.zip` từ chủ dự án để có cơ sở dữ liệu đã làm sạch và thư viện ảnh.
+
+---
+
 # RIFT Mint cho WordPress và WooCommerce
 
 RIFT là website đồ án cửa hàng thiết bị gaming và góc làm việc. Bản Mint bổ sung giao diện đen than và xanh mint, bố cục ảnh bàn phím, trang Giới thiệu, bốn bài tạp chí, đánh giá WooCommerce và xếp hạng theo lượng bán ròng trong 30 ngày.
