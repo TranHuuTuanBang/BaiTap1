@@ -266,9 +266,9 @@ body{font-size:16px}
   --panel-raised: #272d29;
   --mint: #88f9c0;
   --mint-hover: #adffda;
-  --scarlet: #a31c1b;
+  --scarlet: #4e9a74;
   --red: var(--scarlet);
-  --red-dark: #811614;
+  --red-dark: #397657;
   --ast-global-color-0: var(--mint);
   --ast-global-color-1: var(--mint-hover);
   --ast-global-color-2: var(--ink);
@@ -300,8 +300,8 @@ html, body, body #content { background: var(--paper); color: var(--ink); }
 .rift-home .campaign::after {
   width: 24px; height: 150%; right: 23%; top: -20%;
   transform: rotate(26deg); border: 0;
-  background: linear-gradient(0deg, transparent 12%, #a31c1b 46%, #cf342c 66%, #a31c1b 77%, transparent 96%);
-  box-shadow: 0 0 44px #a31c1b4f;
+  background: linear-gradient(0deg, transparent 12%, #4e9a74 46%, #88f9c0 66%, #4e9a74 77%, transparent 96%);
+  box-shadow: 0 0 44px #4e9a744f;
 }
 .rift-home .campaign-label { color: #d4e4da; }
 .rift-home .campaign-label::before { background: var(--mint); }
@@ -723,4 +723,21 @@ body .pum-overlay .pum-container .pum-content .button:hover {
 body .pum-overlay .pum-container button.pum-close {
   background: var(--paper) !important;
   color: var(--ink) !important;
+}
+
+/* Use the storefront accent on native Astra and WooCommerce actions. */
+body #content :is(.button, .wp-element-button, .single_add_to_cart_button, #place_order):not(:disabled):not(.disabled) {
+  background-color: var(--mint) !important;
+  color: #112018 !important;
+  border-color: var(--mint) !important;
+}
+body #content :is(.button, .wp-element-button, .single_add_to_cart_button, #place_order):not(:disabled):not(.disabled):hover {
+  background-color: var(--mint-hover) !important;
+  border-color: var(--mint-hover) !important;
+}
+body #content .woocommerce :is(.woocommerce-order-details__title, .woocommerce-column__title),
+body #content .woocommerce :is(.woocommerce-order-details, .woocommerce-customer-details),
+body #content .woocommerce div.product .summary :is(.ast-stock-detail, .ast-woo-product-category) {
+  background: var(--panel);
+  color: var(--ink);
 }
