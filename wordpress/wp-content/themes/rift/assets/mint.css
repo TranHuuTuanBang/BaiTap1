@@ -694,3 +694,15 @@ body #content .shop-filter>button:hover, body #content .rift-service-form button
 }
 body #content .woocommerce div.product .woocommerce-product-gallery { opacity:1!important; }
 body #content .woocommerce div.product .woocommerce-product-gallery a img { border-radius:7px; }
+
+/* Astra places shop archive cards directly in the WooCommerce page body. */
+body.woocommerce #content ul.products li.product {
+  background: #202622;
+  color: var(--ink);
+  border-color: var(--line);
+}
+body.woocommerce #content ul.products li.product .astra-shop-summary-wrap,
+body.woocommerce #content ul.products li.product .astra-shop-thumbnail-wrap {
+  background: #202622;
+  color: var(--ink);
+}
