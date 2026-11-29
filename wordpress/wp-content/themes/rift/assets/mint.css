@@ -706,3 +706,21 @@ body.woocommerce #content ul.products li.product .astra-shop-thumbnail-wrap {
   background: #202622;
   color: var(--ink);
 }
+
+/* Keep Popup Maker content readable against the dark RIFT palette. */
+body .pum-overlay .pum-container {
+  background: var(--panel) !important;
+  border-top-color: var(--mint) !important;
+}
+body .pum-overlay .pum-container .pum-content .button {
+  background: var(--mint);
+  color: #112018;
+}
+body .pum-overlay .pum-container .pum-content .button:hover {
+  background: var(--mint-hover);
+  color: #112018;
+}
+body .pum-overlay .pum-container button.pum-close {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+}
