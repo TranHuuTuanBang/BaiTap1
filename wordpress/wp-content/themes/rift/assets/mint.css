@@ -801,3 +801,39 @@ body.woocommerce-account #content .woocommerce-MyAccount-navigation .is-active >
   .rift-policy table { font-size: .83rem; }
   .rift-policy th, .rift-policy td { padding: .55rem .4rem; }
 }
+
+/* Product details rendered by WooCommerce use the Mint surface and text colors. */
+body.single-product #content .product-support {
+  background: #232f28;
+  border-left-color: var(--mint);
+  color: var(--ink);
+}
+body.single-product #content .product-support a,
+body.single-product #content .woocommerce-tabs .panel a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+body.single-product #content .woocommerce-tabs .panel {
+  color: var(--ink);
+}
+body.single-product #content .woocommerce-tabs .panel :is(p, li, label) {
+  color: inherit;
+}
+body.single-product #content .woocommerce-tabs .panel :is(.rift-specs, .rift-verified-table, .woocommerce-product-attributes) {
+  border-color: var(--line);
+}
+body.single-product #content .woocommerce-tabs .panel :is(.rift-specs, .rift-verified-table, .woocommerce-product-attributes) :is(th, td) {
+  border-color: var(--line);
+  text-align: left;
+  color: var(--ink);
+}
+body.single-product #content .woocommerce-tabs .panel :is(.rift-specs, .rift-verified-table, .woocommerce-product-attributes) th {
+  background: #26332b;
+}
+body.single-product #content .woocommerce-tabs .panel :is(.rift-specs, .rift-verified-table, .woocommerce-product-attributes) td {
+  background: var(--panel);
+}
+body.single-product #content .woocommerce-tabs .panel .rift-demo-data {
+  color: var(--muted);
+}
